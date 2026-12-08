@@ -1,0 +1,39 @@
+name: Tests
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      POSTGRES_DB: wiremit_test
+      POSTGRES_USER: wiremit
+      POSTGRES_PASSWORD: wiremit_ci
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: wiremit_test
+          POSTGRES_USER: wiremit
+          POSTGRES_PASSWORD: wiremit_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U wiremit -d wiremit_test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - name: Load test schema
+        run: docker exec -i "${{ job.services.postgres.id }}" psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 < db/schema.sql
+      - run: npm test
