@@ -25,3 +25,28 @@ The seed contains 3 customers, 4 recipients, and 10 transfers.
 - **Customers with no transfers.** Kuda Ncube appears because no transfer references that customer.
 
 The composite foreign key on transfers ensures the saved recipient belongs to the sending customer.
+
+## Task 3 · Transfer API
+
+With PostgreSQL running and the Task 1 schema loaded, install the dependencies and start the API. Use Node.js 22.9 or later. If you already have a `.env` from Task 1, add the database connection settings from `.env.example` and keep your existing password.
+
+```sh
+npm ci
+npm start
+```
+
+The API listens on port 3000 by default. Run `PORT=3001 npm start` if that port is in use.
+
+```sh
+curl -i http://localhost:3000/health
+```
+
+`POST /transfers` accepts `customerId`, `recipientId`, and `amount`. Send the USD amount as a JSON number between 10 and 1000. The API rejects fractions of a cent and returns money fields as two-decimal strings.
+
+Create the separate test database and load its schema once, then run the fee and API tests together.
+
+```sh
+docker compose exec -T db createdb -U wiremit wiremit_test
+docker compose exec -T db psql -U wiremit -d wiremit_test -v ON_ERROR_STOP=1 < db/schema.sql
+npm test
+```
