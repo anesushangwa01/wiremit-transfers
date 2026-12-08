@@ -19,6 +19,8 @@ PostgreSQL 17 loads the schema and 10 sample transfers on the first startup of i
 
 ## Try the API
 
+Open `http://localhost:3000/` for the demo page. It uses the same API and starts with customer 1 and recipient 1 from a fresh seed.
+
 This example uses a customer and recipient from the seed data. The response includes the transfer ID for the read and cancel requests.
 
 ```sh

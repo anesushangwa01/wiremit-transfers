@@ -1,9 +1,11 @@
 const express = require('express');
+const path = require('node:path');
 const pool = require('./db');
 const { calculateFee } = require('./fee');
 
 const app = express();
 app.use(express.json());
+app.use(express.static(path.join(__dirname, '..', 'public')));
 
 const statuses = ['PENDING', 'PAID', 'FAILED', 'CANCELLED'];
 
