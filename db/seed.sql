@@ -1,7 +1,13 @@
 BEGIN;
 
+-- Optional demo data for a future fresh seed. Remove the leading -- from
+-- the rows marked Optional demo below, keeping their commas.
 INSERT INTO customers (name)
-VALUES ('Amara Moyo'), ('Tariro Dube'), ('Kuda Ncube');
+VALUES ('Amara Moyo'), ('Tariro Dube'), ('Kuda Ncube')
+-- , ('Chipo Ndlovu') -- Optional demo customer
+-- , ('Farai Banda') -- Optional demo customer
+-- , ('Nyasha Sibanda') -- Optional demo customer
+;
 
 INSERT INTO recipients (name, customer_id)
 SELECT sample.recipient_name, customers.id
@@ -10,6 +16,9 @@ FROM (VALUES
     ('Amara Moyo', 'Tendai Moyo'),
     ('Tariro Dube', 'Nyasha Dube'),
     ('Tariro Dube', 'Makanaka Dube')
+    -- , ('Chipo Ndlovu', 'Tariro Ndlovu') -- Optional demo recipient
+    -- , ('Farai Banda', 'Rudo Banda') -- Optional demo recipient
+    -- , ('Nyasha Sibanda', 'Tendai Sibanda') -- Optional demo recipient
 ) AS sample(customer_name, recipient_name)
 JOIN customers ON customers.name = sample.customer_name;
 
@@ -31,6 +40,9 @@ CROSS JOIN LATERAL (VALUES
     ('Tariro Dube', 'Nyasha Dube',   150.00,  4.50, 'CANCELLED', now()),
     ('Tariro Dube', 'Makanaka Dube', 300.00,  9.00, 'FAILED', (month_start - INTERVAL '3 days') AT TIME ZONE 'Africa/Harare'),
     ('Tariro Dube', 'Nyasha Dube',   250.00,  7.50, 'PAID',   (month_start - INTERVAL '4 days') AT TIME ZONE 'Africa/Harare')
+    -- , ('Chipo Ndlovu', 'Tariro Ndlovu', 125.00, 3.75, 'PENDING', now() - INTERVAL '3 hours') -- Optional demo transfer
+    -- , ('Farai Banda', 'Rudo Banda', 60.00, 2.00, 'PENDING', now() - INTERVAL '5 minutes') -- Optional demo transfer
+    -- , ('Nyasha Sibanda', 'Tendai Sibanda', 275.00, 8.25, 'PAID', (month_start - INTERVAL '5 days') AT TIME ZONE 'Africa/Harare') -- Optional demo transfer
 ) AS sample(customer_name, recipient_name, amount, fee, status, created_at)
 JOIN customers ON customers.name = sample.customer_name
 JOIN recipients ON recipients.customer_id = customers.id
