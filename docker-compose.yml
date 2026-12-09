@@ -1,3 +1,5 @@
+name: wiremit-tansfers
+
 services:
   db:
     image: postgres:17
@@ -17,7 +19,7 @@ services:
       timeout: 3s
       retries: 15
 
-  api:
+  app:
     build: .
     ports:
       - "127.0.0.1:${API_PORT:-3000}:3000"
@@ -34,3 +36,4 @@ services:
 
 volumes:
   postgres17-data:
+    name: wiremit-transfers_postgres17-data
