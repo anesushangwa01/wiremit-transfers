@@ -14,22 +14,22 @@
   <main class="shell">
     <section aria-labelledby="create-heading">
       <h2 id="create-heading">Create transfer</h2>
-      <p class="hint">For a fresh seed, try customer 1 and recipient 1.</p>
+      <p class="hint">Choose a sender and a saved recipient to create a pending demo transfer.</p>
       <form id="create-form">
-        <label>Customer ID <input name="customerId" type="number" min="1" step="1" value="1" required></label>
-        <label>Recipient ID <input name="recipientId" type="number" min="1" step="1" value="1" required></label>
+        <label>Sender <select name="customerId" required disabled></select></label>
+        <label>Recipient <select name="recipientId" required disabled></select></label>
         <label>Amount (USD) <input name="amount" type="number" step="any" value="50.00" required></label>
-        <button type="submit">Create transfer</button>
+        <button type="submit" disabled>Create transfer</button>
       </form>
+      <p class="hint amount-hint">Enter $10.00 to $1,000.00. Try $9.99 to see the validation message.</p>
       <p id="create-message" class="message" role="status"></p>
     </section>
     <section aria-labelledby="history-heading">
       <h2 id="history-heading">Transfer history</h2>
       <form id="history-form">
-        <label>Customer ID <input name="customerId" type="number" min="1" step="1" value="1" required></label>
         <div class="field">
           <label for="history-status">Status</label>
-          <select id="history-status" name="status">
+          <select id="history-status" name="status" disabled>
             <option value="">All statuses</option>
             <option value="PENDING">Pending</option>
             <option value="PAID">Paid</option>
@@ -37,13 +37,12 @@
             <option value="CANCELLED">Cancelled</option>
           </select>
         </div>
-        <button type="submit">Load history</button>
       </form>
       <p id="history-message" class="message" role="status"></p>
       <div class="table-wrap">
         <table hidden aria-label="Transfer history">
           <thead>
-            <tr><th>Transfer ID</th><th>Recipient ID</th><th>Amount</th><th>Fee</th><th>Total</th><th>Status</th><th>Action</th></tr>
+            <tr><th>Transfer</th><th>Sender</th><th>Recipient</th><th>Amount</th><th>Fee</th><th>Total</th><th>Status</th><th>Action</th></tr>
           </thead>
           <tbody></tbody>
         </table>

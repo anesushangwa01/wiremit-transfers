@@ -22,6 +22,19 @@ app.get('/health', async (_req, res) => {
   }
 });
 
+app.get('/demo/customers', async (_req, res) => {
+  const { rows } = await pool.query(
+    `SELECT c.id, c.name,
+            COALESCE(json_agg(json_build_object('id', r.id, 'name', r.name) ORDER BY r.name, r.id)
+              FILTER (WHERE r.id IS NOT NULL), '[]'::json) AS recipients
+     FROM customers AS c
+     LEFT JOIN recipients AS r ON r.customer_id = c.id
+     GROUP BY c.id
+     ORDER BY c.name, c.id`,
+  );
+  res.json(rows);
+});
+
 app.post('/transfers', async (req, res) => {
   const { customerId, recipientId, amount } = req.body ?? {};
   if (!isId(customerId) || !isId(recipientId)) {
@@ -97,16 +110,16 @@ app.get('/customers/:id/transfers', async (req, res) => {
   return res.json(rows);
 });
 
-app.patch('/transfers/:id/cancel', async (req, res) => {
+async function updatePendingTransfer(req, res, status, action) {
   const id = Number(req.params.id);
   if (!isId(id)) {
     return res.status(400).json({ error: 'Invalid transfer ID' });
   }
   const { rows } = await pool.query(
-    `UPDATE transfers SET status = 'CANCELLED'
+    `UPDATE transfers SET status = $2
      WHERE id = $1 AND status = 'PENDING'
      RETURNING *`,
-    [id],
+    [id, status],
   );
   if (rows.length) {
     return res.json(rows[0]);
@@ -115,7 +128,19 @@ app.patch('/transfers/:id/cancel', async (req, res) => {
   if (!transfer.rowCount) {
     return res.status(404).json({ error: 'Transfer does not exist' });
   }
-  return res.status(409).json({ error: 'Only pending transfers can be cancelled' });
+  return res.status(409).json({ error: `Only pending transfers can be ${action}` });
+}
+
+app.patch('/transfers/:id/cancel', (req, res) => (
+  updatePendingTransfer(req, res, 'CANCELLED', 'cancelled')
+));
+
+app.patch('/transfers/:id/status', (req, res) => {
+  const { status } = req.body ?? {};
+  if (!['PAID', 'FAILED', 'CANCELLED'].includes(status)) {
+    return res.status(400).json({ error: 'status must be PAID, FAILED or CANCELLED' });
+  }
+  return updatePendingTransfer(req, res, status, 'updated');
 });
 
 app.use((error, _req, res, next) => {
