@@ -87,7 +87,7 @@ With the test database already set up, run `npm test` directly. The API tests co
 2. In the browser, select **Amara Moyo** and **Rudo Moyo**. Enter **50.00** and click **Create transfer**. Show **Amount $50.00 · Fee $2.00 · Total $52.00 · PENDING**.
 3. Submit **9.99** to show the validation message. In the original transfer's history row, choose **Cancel** and click **Apply**. Show the updated **CANCELLED** status.
 4. Run the three SQL reports from Terminal.
-5. Explain how the composite foreign key enforces recipient ownership and what you would improve next.
+
 
 When finished, run `docker compose down`. The database volume keeps the saved transfers for the next run.
 
