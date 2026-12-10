@@ -93,4 +93,8 @@ When finished, run `docker compose down`. The database volume keeps the saved tr
 
 ## What I would do next
 
-Add authentication and authorize customers to access only their own records. I would also add versioned migrations so an existing database can pick up schema changes.
+I would add authentication and restrict customers to their own records. I would deploy Wiremit on an Azure virtual machine using Docker Compose, then move the app to Azure Kubernetes Service (AKS) to manage deployments and scale the app.
+
+## What I’m proud of
+
+I’m proud of how I set up Docker Compose. With one command, I can start the Node.js app and PostgreSQL, and on a fresh setup the database loads the sample data automatically. I also tested the API with `curl` in Terminal and the REST Client extension in VS Code. That made it easy to show a successful transfer, an invalid request, and a cancellation during the demo.
