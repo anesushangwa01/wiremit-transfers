@@ -19,7 +19,7 @@ PostgreSQL 17 loads the schema and 10 sample transfers on the first startup of i
 
 ## Try the API
 
-Open `http://localhost:3000/` for the demo page. It uses the same API and starts with customer 1 and recipient 1 from a fresh seed.
+Open `http://localhost:3000/` for the demo page. Select Amara Moyo and Rudo Moyo, create a $50.00 pending transfer, try $9.99 to see validation, then choose **Cancel** and click **Apply** in the history. For other demo outcomes, choose **Mark paid** or **Mark failed** on a pending transfer. The page loads sender and recipient names from the database through the API.
 
 This example uses a customer and recipient from the seed data. The response includes the transfer ID for the read and cancel requests.
 

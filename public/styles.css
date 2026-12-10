@@ -33,6 +33,7 @@ section {
 }
 
 .hint { margin: 0 0 1rem; color: #465e56; }
+.amount-hint { margin: 0.75rem 0 0; font-size: 0.875rem; }
 
 form {
   display: flex;
@@ -73,7 +74,7 @@ button {
 }
 
 button:hover { background: #104c36; }
-button:disabled { opacity: 0.65; cursor: wait; }
+button:disabled { opacity: 0.65; cursor: not-allowed; }
 
 :focus-visible {
   outline: 3px solid #176649;
@@ -83,6 +84,12 @@ button:disabled { opacity: 0.65; cursor: wait; }
 .message { margin: 0.875rem 0 0; }
 .message:empty { margin: 0; }
 .error { color: #a22227; }
+#create-message:not(:empty) {
+  border-radius: 0.5rem;
+  background: #eff5f2;
+  padding: 0.75rem;
+}
+#create-message.error { background: #fff1f1; }
 .table-wrap { overflow-x: auto; }
 
 table {
@@ -101,3 +108,19 @@ th, td {
 
 th { background: #eff5f2; }
 td button { min-height: 2.25rem; padding-block: 0.25rem; }
+.status-controls { display: flex; align-items: center; gap: 0.5rem; }
+.status-controls select { min-height: 2.25rem; padding-block: 0.25rem; }
+
+.transfer-status {
+  display: inline-block;
+  border-radius: 999px;
+  background: #eff2f3;
+  padding: 0.25rem 0.55rem;
+  color: #3e4a4e;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.transfer-status[data-status="PENDING"] { background: #fff2cc; color: #694a00; }
+.transfer-status[data-status="PAID"] { background: #dcefe5; color: #13563c; }
+.transfer-status[data-status="FAILED"] { background: #fce4e4; color: #8c2428; }

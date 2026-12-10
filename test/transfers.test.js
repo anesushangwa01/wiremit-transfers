@@ -34,6 +34,15 @@ after(async () => {
   }
 });
 
+test('lists demo customers with their saved recipients', async () => {
+  const { body } = await request(app).get('/demo/customers').expect(200);
+  assert.deepEqual(body.find(({ id }) => id === customerId), {
+    id: customerId,
+    name: 'Test Customer',
+    recipients: [{ id: recipientId, name: 'Test Recipient' }],
+  });
+});
+
 test('creates a pending transfer with the correct fee and total', async () => {
   const { body } = await request(app)
     .post('/transfers')
@@ -67,3 +76,18 @@ test('cancels a pending transfer once', async () => {
 
   await request(app).patch(path).expect(409);
 });
+
+for (const status of ['PAID', 'FAILED', 'CANCELLED']) {
+  test(`changes a pending transfer to ${status} only once`, async () => {
+    const { body: transfer } = await request(app)
+      .post('/transfers')
+      .send({ customerId, recipientId, amount: 50 })
+      .expect(201);
+    const path = `/transfers/${transfer.id}/status`;
+
+    await request(app).patch(path).send({ status: 'PENDING' }).expect(400);
+    const { body } = await request(app).patch(path).send({ status }).expect(200);
+    assert.equal(body.status, status);
+    await request(app).patch(path).send({ status: 'FAILED' }).expect(409);
+  });
+}
