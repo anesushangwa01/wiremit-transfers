@@ -1,55 +1,76 @@
-# Wiremit transfers
+# Wiremit Transfers
 
-This API creates, reads, lists, and cancels USD transfers. I focused on the database and backend, particularly enforcing recipient ownership in PostgreSQL and making cancellation safe when requests arrive together.
+## Architecture
 
-## Start with Docker Compose
+![Wiremit Transfers architecture showing the browser, Wiremit app, PostgreSQL, and Docker volume](docs/architecture.jpg)
+
+## 1. Start the app and database
+
+Open Docker Desktop, then run these commands from the project folder.
 
 ```sh
 cp -n .env.example .env
-docker compose up --build
+docker compose up --build -d
+docker compose ps
+curl -fsS http://localhost:3000/health
 ```
 
-In a second terminal, check that the API can reach PostgreSQL.
+Look for `app` to be running and `db` to be healthy. The health check returns `{"status":"ok"}`. On the first start with an empty volume, PostgreSQL creates the tables and loads 3 customers, 4 recipients, and 10 sample transfers.
 
-```sh
-curl -i http://localhost:3000/health
-```
+## 2. Show the transfer demo
 
-PostgreSQL 17 loads the schema and 10 sample transfers on the first startup of its named volume. Use `docker compose down` to stop the stack and keep its data. If port 3000 is busy, set `API_PORT=3002` in `.env` and use that port in the examples. The PostgreSQL 17 volume is separate from the PostgreSQL 16 volume used in Task 1.
+Open [Wiremit Transfers](http://localhost:3000/).
 
-## Try the API
+1. Choose **Amara Moyo** as the sender and **Rudo Moyo** as the recipient.
+2. Enter **50.00** and select **Create transfer**. Show the result and the new row in the history.
 
-Open `http://localhost:3000/` for the demo page. Select Amara Moyo and Rudo Moyo, create a $50.00 pending transfer, try $9.99 to see validation, then choose **Cancel** and click **Apply** in the history. For other demo outcomes, choose **Mark paid** or **Mark failed** on a pending transfer. The page loads sender and recipient names from the database through the API.
+   **Amount $50.00 · Fee $2.00 · Total $52.00 · PENDING**
 
-This example uses a customer and recipient from the seed data. The response includes the transfer ID for the read and cancel requests.
+3. Change the amount to **9.99** and submit again to show the validation message.
+4. Find the pending transfer from step 2. Choose **Cancel** under **Change status**, then click **Apply**. The history shows **CANCELLED**.
 
-```sh
-curl -i -X POST http://localhost:3000/transfers \
-  -H 'Content-Type: application/json' \
-  -d '{"customerId":1,"recipientId":1,"amount":50}'
-transfer_id=11  # Replace 11 with the returned ID.
-curl -i "http://localhost:3000/transfers/$transfer_id"
-curl -i 'http://localhost:3000/customers/1/transfers?status=PENDING'
-curl -i -X PATCH "http://localhost:3000/transfers/$transfer_id/cancel"
-```
+For a separate pending transfer, the same control also offers **Mark paid** and **Mark failed**.
 
-Try an amount of `9.99` to see a `400` response. A second cancellation returns `409`.
+## 3. Run the SQL reports
 
-The amount must be a JSON number in USD between 10 and 1000, with at most two decimal places. The fee is 3%, rounded to the nearest cent with a $2.00 minimum. The response uses two-decimal strings for money fields.
-
-## Run the SQL reports
+In Terminal, run all three reports from the project folder.
 
 ```sh
 docker compose exec -T db psql -U wiremit -d wiremit -v ON_ERROR_STOP=1 < db/queries.sql
 ```
 
-- **Pending transfers older than one hour.** Immediately after a fresh seed, Amara Moyo's two-hour-old transfer to Rudo Moyo appears. Tariro Dube's 15-minute-old transfer is too recent.
-- **Monthly totals.** The report includes all statuses in the current calendar month in Africa/Harare. Last month's transfers are excluded. When both pending transfers fall in the current month, Tariro ranks first with USD 725.00 in amounts and USD 21.75 in fees, followed by Amara with USD 350.00 and USD 11.00. Near the start of the month, a pending transfer can still fall in the previous month.
-- **Customers with no transfers.** Kuda Ncube appears because no transfer references that customer.
+| Report | What to show |
+| --- | --- |
+| Pending transfers older than one hour | The sender, recipient, amount, and creation time, with the oldest transfers first. |
+| Current-month totals by customer | Total transfer amounts and fees for the current Harare calendar month, including every status. |
+| Customers with no transfers | Kuda Ncube appears in the seeded data. |
 
-## Run tests locally
+[View the SQL reports](db/queries.sql)
 
-Use Node.js 24, matching Docker and CI. With PostgreSQL running, create the separate test database and load its schema once. The API tests create and clean up their own fixtures.
+To inspect the database in Terminal, connect with `psql`.
+
+```sh
+docker compose exec db psql -U wiremit -d wiremit
+```
+
+At the database prompt, list the tables, view the latest transfers, and exit.
+
+```sql
+\dt
+SELECT id, amount, fee, total, status FROM transfers ORDER BY id DESC LIMIT 5;
+\q
+```
+
+## 4. Show the standalone fee demo and tests
+
+Run these commands with Node.js 24 from the project folder.
+
+```sh
+node task2/fee-demo.js
+node --test task2/fee-demo.test.js task2/wrong-function.test.js test/fee.test.js
+```
+
+The demo shows the expected and calculated fees for the five assignment amounts. To also run the transfer API tests, set up the separate test database once while Docker is running.
 
 ```sh
 npm ci
@@ -58,8 +79,12 @@ docker compose exec -T db psql -U wiremit -d wiremit_test -v ON_ERROR_STOP=1 < d
 npm test
 ```
 
-GitHub Actions runs the same tests on each push using a fresh PostgreSQL 17 service. You can also run the API directly on your Mac with `npm start` while the Compose database is running. Stop the Compose API first to free port 3000.
+If `wiremit_test` is already set up, run `npm test` directly.
 
-## What I’d do next
+## 5. Stop the stack
 
-Add authentication and an idempotency key for transfer creation. Use Terraform to provision a future cloud deployment.
+```sh
+docker compose down
+```
+
+The database volume keeps the saved transfers for the next run.
