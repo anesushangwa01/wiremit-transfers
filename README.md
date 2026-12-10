@@ -2,6 +2,10 @@
 
 A Node.js 24 and Express service for creating, viewing, listing, and cancelling demo USD transfers. PostgreSQL 17 stores customers, saved recipients, and transfers.
 
+## Quick app demo
+
+[Watch the Wiremit Transfers demo (MP4)](docs/wiremit-demo.mp4).
+
 ## Project focus
 
 I focused on **DevOps and database implementation** so the service would be easy to start and demonstrate on another machine. Docker Compose starts the app and PostgreSQL together, waits for the database health check, and loads sample data on the first startup with an empty volume.
