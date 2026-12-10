@@ -106,7 +106,9 @@ Add authentication and authorize customers to access only their own records. I w
 ## AI assistance
 
 I used AI mainly to help plan the architecture, write automated tests, and diagnose and fix bugs.
-I would add authentication and restrict customers to their own records. I would deploy Wiremit on an Azure virtual machine using Docker Compose, then move the app to Azure Kubernetes Service (AKS) to manage deployments and scale the app.
+I would add authentication and restrict customers to their own records. 
+## Next
+I would deploy Wiremit on an Azure virtual machine using Docker Compose, then move the app to Azure Kubernetes Service (AKS) to manage deployments and scale the app.
 
 ## What I’m proud of
 
