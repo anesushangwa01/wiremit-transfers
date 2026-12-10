@@ -91,9 +91,7 @@ With the test database already set up, run `npm test` directly. The API tests co
 
 When finished, run `docker compose down`. The database volume keeps the saved transfers for the next run.
 
-## What I would do next
 
-Add authentication and authorize customers to access only their own records. I would also add versioned migrations so an existing database can pick up schema changes.
 
 ## Docker references
 
