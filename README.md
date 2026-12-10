@@ -4,7 +4,11 @@ A Node.js 24 and Express service for creating, viewing, listing, and cancelling 
 
 ## Quick app demo
 
-[Watch the Wiremit Transfers demo (MP4)](docs/wiremit-demo.mp4).
+
+
+https://github.com/user-attachments/assets/9b68653d-c3e9-4e0f-8e63-32a95e4512f2
+
+
 
 ## Project focus
 
