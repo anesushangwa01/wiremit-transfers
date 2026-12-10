@@ -1,0 +1,46 @@
+@baseUrl = http://localhost:3000
+@customerId = 1
+@recipientId = 2
+@transferId = 13
+
+### 1. Health check — 200 with {"status":"ok"}
+GET {{baseUrl}}/health
+
+### 2. Create a transfer — 201, PENDING, $2.00 fee, $52.00 total
+# @name createTransfer
+POST {{baseUrl}}/transfers
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "recipientId": {{recipientId}},
+  "amount": 50.00
+}
+
+### 3. Read the new transfer — 200
+GET {{baseUrl}}/transfers/{{transferId}}
+
+### 4. List the customer's transfers, newest first — 200
+GET {{baseUrl}}/customers/{{customerId}}/transfers
+
+### 5. List only pending transfers — 200
+GET {{baseUrl}}/customers/{{customerId}}/transfers?status=PENDING
+
+### 6. Submit an invalid amount — 400
+POST {{baseUrl}}/transfers
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "recipientId": {{recipientId}},
+  "amount": 9.99
+}
+
+### 7. Cancel the transfer from step 2 — 200, CANCELLED
+PATCH {{baseUrl}}/transfers/{{transferId}}/cancel
+
+### 8. Try cancelling it again — 409
+PATCH {{baseUrl}}/transfers/{{transferId}}/cancel
+
+### 9. Look up an unused transfer ID — 404 in the demo database
+GET {{baseUrl}}/transfers/13

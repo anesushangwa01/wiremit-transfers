@@ -61,7 +61,7 @@ test('rejects an amount below USD 10.00', async () => {
     .send({ customerId, recipientId, amount: 9.99 })
     .expect(400);
 
-  assert.match(body.error, /between USD 10\.00 and 1000\.00/);
+  assert.equal(body.error, 'Enter an amount between $10.00 and $1,000.00 USD.');
 });
 
 test('cancels a pending transfer once', async () => {

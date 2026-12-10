@@ -42,11 +42,11 @@ app.post('/transfers', async (req, res) => {
   }
 
   if (typeof amount !== 'number' || amount < 10 || amount > 1000) {
-    return res.status(400).json({ error: 'amount must be a JSON number between USD 10.00 and 1000.00' });
+    return res.status(400).json({ error: 'Enter an amount between $10.00 and $1,000.00 USD.' });
   }
   const amountCents = Math.round(amount * 100);
   if (amountCents / 100 !== amount) {
-    return res.status(400).json({ error: 'amount must have at most two decimal places' });
+    return res.status(400).json({ error: 'Use up to two decimal places for the amount.' });
   }
 
   const customer = await pool.query('SELECT 1 FROM customers WHERE id = $1', [customerId]);
