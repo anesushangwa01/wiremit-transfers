@@ -87,7 +87,7 @@ With the test database already set up, run `npm test` directly. The API tests co
 2. In the browser, select **Amara Moyo** and **Rudo Moyo**. Enter **50.00** and click **Create transfer**. Show **Amount $50.00 · Fee $2.00 · Total $52.00 · PENDING**.
 3. Submit **9.99** to show the validation message. In the original transfer's history row, choose **Cancel** and click **Apply**. Show the updated **CANCELLED** status.
 4. Run the three SQL reports from Terminal.
-5. Explain how the composite foreign key enforces recipient ownership and what you would improve next.
+
 
 When finished, run `docker compose down`. The database volume keeps the saved transfers for the next run.
 
@@ -106,3 +106,8 @@ Add authentication and authorize customers to access only their own records. I w
 ## AI assistance
 
 I used AI mainly to help plan the architecture, write automated tests, and diagnose and fix bugs.
+I would add authentication and restrict customers to their own records. I would deploy Wiremit on an Azure virtual machine using Docker Compose, then move the app to Azure Kubernetes Service (AKS) to manage deployments and scale the app.
+
+## What I’m proud of
+
+I’m proud of how I set up Docker Compose. With one command, I can start the Node.js app and PostgreSQL, and on a fresh setup the database loads the sample data automatically. I also tested the API with `curl` in Terminal and the REST Client extension in VS Code. That made it easy to show a successful transfer, an invalid request, and a cancellation during the demo.
