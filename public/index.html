@@ -18,10 +18,10 @@
       <form id="create-form">
         <label>Sender <select name="customerId" required disabled></select></label>
         <label>Recipient <select name="recipientId" required disabled></select></label>
-        <label>Amount (USD) <input name="amount" type="number" step="any" value="50.00" required></label>
+        <label>Amount (USD) <input name="amount" type="number" step="any" value="50.00" aria-describedby="amount-hint" required></label>
         <button type="submit" disabled>Create transfer</button>
       </form>
-      <p class="hint amount-hint">Enter $10.00 to $1,000.00. Try $9.99 to see the validation message.</p>
+      <p id="amount-hint" class="hint amount-hint">Transfer amounts range from $10.00 to $1,000.00 USD.</p>
       <p id="create-message" class="message" role="status"></p>
     </section>
     <section aria-labelledby="history-heading">
