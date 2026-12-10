@@ -93,6 +93,19 @@ When finished, run `docker compose down`. The database volume keeps the saved tr
 
 ## What I would do next
 
+Add authentication and authorize customers to access only their own records. I would also add versioned migrations so an existing database can pick up schema changes.
+
+## Docker references
+
+- Running the Wiremit app and database from one Compose file. [Docker Compose Quickstart](https://docs.docker.com/compose/gettingstarted/)
+- Connecting Node.js to PostgreSQL and keeping records in a named volume. [Node.js with PostgreSQL in Docker Compose](https://docs.docker.com/guides/nodejs/develop/#add-a-local-database-and-persist-data)
+- Running the schema and seed scripts from `/docker-entrypoint-initdb.d/` when the database volume is empty. [Official PostgreSQL Docker image](https://hub.docker.com/_/postgres)
+- Waiting for PostgreSQL to pass its `pg_isready` check before starting the app. [Compose startup order and health checks](https://docs.docker.com/compose/how-tos/startup-order/)
+- Building the app image before starting and running the services in the background with `--build -d`. [Docker Compose CLI reference](https://docs.docker.com/reference/cli/docker/compose/up/)
+
+## AI assistance
+
+I used AI mainly to help plan the architecture, write automated tests, and diagnose and fix bugs.
 I would add authentication and restrict customers to their own records. I would deploy Wiremit on an Azure virtual machine using Docker Compose, then move the app to Azure Kubernetes Service (AKS) to manage deployments and scale the app.
 
 ## What I’m proud of
